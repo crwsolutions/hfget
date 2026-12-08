@@ -10,7 +10,8 @@ static class DownloadManager
         List<DownloadItem> items,
         string targetDir,
         HttpClient client,
-        int threads)
+        int threads,
+        bool overwrite)
     {
         await AnsiConsole.Progress().StartAsync(async ctx =>
         {
@@ -21,7 +22,7 @@ static class DownloadManager
                 await sem.WaitAsync();
                 try
                 {
-                    await DownloadSingle(item, targetDir, client, ctx);
+                    await DownloadSingle(item, targetDir, client, ctx, overwrite);
                 }
                 finally
                 {
@@ -39,9 +40,10 @@ static class DownloadManager
         DownloadItem item,
         string targetDir,
         HttpClient client,
-        ProgressContext ctx)
+        ProgressContext ctx,
+        bool overwrite)
     {
-        var path = Path.Combine(targetDir, item.File);
+        var path = Path.Combine(targetDir, Path.GetFileName(item.File));
         var tmp = path + ".part";
 
         var task = ctx.AddTask($"[cyan]{item.File}[/]");
@@ -74,6 +76,18 @@ static class DownloadManager
         }
 
         file.Close();
+
+        if (File.Exists(path) && !overwrite)
+        {
+            var fileSize = Utils.FormatSize(new FileInfo(path).Length);
+            if (!AnsiConsole.Confirm($"[yellow]{path}[/] already exists ([white]{fileSize}[/]). Overwrite?"))
+            {
+                AnsiConsole.MarkupLine($"[dim]Skipped {item.File}[/]");
+                File.Delete(tmp);
+                return;
+            }
+        }
+
         File.Move(tmp, path, true);
 
         task.Value = total;

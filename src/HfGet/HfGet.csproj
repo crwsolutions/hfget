@@ -10,7 +10,7 @@
 		<PackAsTool>True</PackAsTool>
 		<ToolCommandName>hfget</ToolCommandName>
 		<PackageId>crwsolutions.hfget</PackageId>
-		<Version>1.0.1</Version>
+		<Version>1.2.0</Version>
 		<Title>Huggingface Get Tool</Title>
 		<Description>A CLI tool to get a huggingface model</Description>
 		<Authors>Colin Wilmans</Authors>

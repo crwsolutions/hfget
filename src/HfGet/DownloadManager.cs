@@ -13,16 +13,36 @@ static class DownloadManager
         int threads,
         bool overwrite)
     {
+        // Prompt before starting the progress display: Spectre.Console does not
+        // allow interactive functions (Confirm) while a dynamic display is running.
+        var skipped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        if (!overwrite)
+        {
+            foreach (var item in items)
+            {
+                var path = Path.Combine(targetDir, Path.GetFileName(item.File));
+
+                if (File.Exists(path) &&
+                    !AnsiConsole.Confirm($"[yellow]{item.File}[/] already exists ([white]{Utils.FormatSize(new FileInfo(path).Length)}[/]). Overwrite?"))
+                {
+                    skipped.Add(Path.GetFileName(item.File));
+                }
+            }
+        }
+
+        var downloads = items.Where(i => !skipped.Contains(Path.GetFileName(i.File))).ToList();
+
         await AnsiConsole.Progress().StartAsync(async ctx =>
         {
             var sem = new SemaphoreSlim(threads);
 
-            var tasks = items.Select(async item =>
+            var tasks = downloads.Select(async item =>
             {
                 await sem.WaitAsync();
                 try
                 {
-                    await DownloadSingle(item, targetDir, client, ctx, overwrite);
+                    await DownloadSingle(item, targetDir, client, ctx);
                 }
                 finally
                 {
@@ -40,18 +60,10 @@ static class DownloadManager
         DownloadItem item,
         string targetDir,
         HttpClient client,
-        ProgressContext ctx,
-        bool overwrite)
+        ProgressContext ctx)
     {
         var path = Path.Combine(targetDir, Path.GetFileName(item.File));
         var tmp = path + ".part";
-
-        if (File.Exists(path) && !overwrite)
-        {
-            var existingSize = Utils.FormatSize(new FileInfo(path).Length);
-            if (!AnsiConsole.Confirm($"[yellow]{item.File}[/] already exists ([white]{existingSize}[/]). Overwrite?"))
-                return;
-        }
 
         var task = ctx.AddTask($"[cyan]{item.File}[/]");
 

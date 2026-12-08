@@ -26,4 +26,8 @@ internal class DownloadSettings : CommandSettings
     [CommandOption("-f|--folder")]
     [Description("Create a folder with the model name")]
     public bool Folder { get; set; } = false;
+
+    [CommandOption("--overwrite|-w")]
+    [Description("Overwrite existing files without prompting")]
+    public bool Overwrite { get; set; } = false;
 }

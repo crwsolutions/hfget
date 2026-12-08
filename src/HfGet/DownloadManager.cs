@@ -46,6 +46,13 @@ static class DownloadManager
         var path = Path.Combine(targetDir, Path.GetFileName(item.File));
         var tmp = path + ".part";
 
+        if (File.Exists(path) && !overwrite)
+        {
+            var existingSize = Utils.FormatSize(new FileInfo(path).Length);
+            if (!AnsiConsole.Confirm($"[yellow]{item.File}[/] already exists ([white]{existingSize}[/]). Overwrite?"))
+                return;
+        }
+
         var task = ctx.AddTask($"[cyan]{item.File}[/]");
 
         long existing = File.Exists(tmp) ? new FileInfo(tmp).Length : 0;
@@ -76,18 +83,6 @@ static class DownloadManager
         }
 
         file.Close();
-
-        if (File.Exists(path) && !overwrite)
-        {
-            var fileSize = Utils.FormatSize(new FileInfo(path).Length);
-            if (!AnsiConsole.Confirm($"[yellow]{path}[/] already exists ([white]{fileSize}[/]). Overwrite?"))
-            {
-                AnsiConsole.MarkupLine($"[dim]Skipped {item.File}[/]");
-                File.Delete(tmp);
-                return;
-            }
-        }
-
         File.Move(tmp, path, true);
 
         task.Value = total;

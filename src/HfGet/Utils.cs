@@ -42,7 +42,7 @@ static class Utils
     public static async Task<List<RepoFile>> GetRepoFiles(HttpClient client, string repo)
     {
         var json = await client.GetStringAsync(
-            $"https://huggingface.co/api/models/{repo}");
+            $"https://huggingface.co/api/models/{repo}?blobs=true");
 
         using var doc = JsonDocument.Parse(json);
 

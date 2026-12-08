@@ -19,7 +19,7 @@ internal class ListCommand : AsyncCommand<ListSettings>
             .Border(TableBorder.Rounded)
             .AddColumn("Type")
             .AddColumn("Name")
-            .AddColumn("Size");
+            .AddColumn(new TableColumn("Size").RightAligned());
 
         foreach (var f in files)
         {

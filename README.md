@@ -8,8 +8,8 @@ Download Hugging Face models (GGUF format) with parallel, resumable downloads.
 
 - **Parallel downloads** - Download multiple files simultaneously with configurable thread count
 - **Resumable downloads** - Automatically resume interrupted downloads
-- **GGUF support** - Specifically designed for llama.cpp GGUF models
-- **Smart file detection** - Automatically finds matching model and mmproj files
+- **GGUF support** - Specifically designed for llama.cpp GGUF models, including multi-file split models
+- **Smart file detection** - Automatically finds matching model shards and mmproj files
 - **Progress tracking** - Real-time progress bars for all downloads
 - **Llama.cpp integration** - Outputs ready-to-run llama-server command
 
@@ -97,9 +97,12 @@ hfget download bartowski/Llama-3.2-1B-Instruct-GGUF:q4_k_m
 
 This will:
 1. Search for a `.gguf` file containing `q4_k_m` in the filename
-2. Look for an associated `mmproj` file (for vision models)
-3. Download matching files to the current directory
-4. Print a command to run with `llama-server.exe`
+2. If the model is split (for example `model-00001-of-00003.gguf`), download every shard in the set
+3. Look for an associated `mmproj` file (for vision models)
+4. Download matching files directly to the current directory (or into a model folder when `-f` is used)
+5. Print a command to run with `llama-server.exe`, using the first shard as the model path
+
+Split GGUF shards must stay together with their original filenames. Do not concatenate them: llama.cpp loads the remaining shards when `-m` points to the `-00001-of-...gguf` file.
 
 ### Download a model to a specific directory
 

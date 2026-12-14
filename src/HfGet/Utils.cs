@@ -13,6 +13,16 @@ static class Utils
         return (parts[0], parts.Length > 1 ? parts[1] : "");
     }
 
+    public static bool IsModelFile(string name) =>
+        name.EndsWith(".gguf", StringComparison.OrdinalIgnoreCase) ||
+        name.EndsWith(".basalt", StringComparison.OrdinalIgnoreCase);
+
+    public static bool IsMmprojFile(string name) =>
+        name.Contains("mmproj", StringComparison.OrdinalIgnoreCase);
+
+    public static bool IsBasaltFile(string name) =>
+        name.EndsWith(".basalt", StringComparison.OrdinalIgnoreCase);
+
     public static HttpClient CreateHttpClient(string? token)
     {
         var client = new HttpClient();

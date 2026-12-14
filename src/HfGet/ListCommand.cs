@@ -24,8 +24,9 @@ internal class ListCommand : AsyncCommand<ListSettings>
         foreach (var f in files)
         {
             var type =
-                f.Name.EndsWith(".gguf") ? "GGUF" :
-                f.Name.Contains("mmproj") ? "mmproj" :
+                f.Name.EndsWith(".gguf", StringComparison.OrdinalIgnoreCase) ? "GGUF" :
+                Utils.IsBasaltFile(f.Name) ? "basalt" :
+                Utils.IsMmprojFile(f.Name) ? "mmproj" :
                 "other";
 
             table.AddRow(type, f.Name, Utils.FormatSize(f.Size));

@@ -27,6 +27,10 @@ internal class DownloadSettings : CommandSettings
     [Description("Create a folder with the model name")]
     public bool Folder { get; set; } = false;
 
+    [CommandOption("-s|--select")]
+    [Description("Interactively select which files to download (the variant is ignored)")]
+    public bool Select { get; set; } = false;
+
     [CommandOption("--overwrite|-w")]
     [Description("Overwrite existing files without prompting")]
     public bool Overwrite { get; set; } = false;
